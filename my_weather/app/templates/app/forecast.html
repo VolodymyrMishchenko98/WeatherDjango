@@ -1,0 +1,43 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Прогноз{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Прогноз погоди</h1>
+    <form method="post" action="{% url 'weather_result' %}" class="search-form">
+        {% csrf_token %}
+        <div class="form-row">
+            {{ form.city }}
+            <button type="submit">Знайти інше місто</button>
+        </div>
+        {% if form.city.errors %}
+            <div class="errors">{{ form.city.errors }}</div>
+        {% endif %}
+    </form>
+</section>
+
+{% if forecast %}
+<section class="weather-card">
+    <h1>Прогноз на 5 днів для міста {{ forecast.city }}{% if forecast.country %}, {{ forecast.country }}{% endif %}</h1>
+    <a class="link-button" href="{% url 'weather_result' %}">Повернутися до актуальної погоди</a>
+</section>
+
+<section class="forecast-grid">
+    {% for day in forecast.days %}
+    <article class="forecast-card">
+        <h2>{{ day.date }}</h2>
+        <p>{{ day.day_name }}, {{ day.time }}</p>
+        <img src="https://openweathermap.org/img/wn/{{ day.icon }}@2x.png" alt="{{ day.description }}">
+        <div class="forecast-temp">{{ day.temp }}°C</div>
+        <p>{{ day.description }}</p>
+        <p>Відчувається як {{ day.feels_like }}°C</p>
+        <p>Мін/макс: {{ day.temp_min }}°C / {{ day.temp_max }}°C</p>
+        <p>Вологість: {{ day.humidity }}%</p>
+        <p>Тиск: {{ day.pressure }} hPa</p>
+        <p>Вітер: {{ day.wind_speed }} м/с</p>
+    </article>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

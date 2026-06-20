@@ -1,0 +1,38 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Головна{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Дізнайтеся погоду будь-якого міста</h1>
+    <p>Введіть назву міста, щоб отримати температуру, вологість, вітер, тиск і опис погоди.</p>
+
+    <form method="post" action="{% url 'weather_result' %}" class="search-form">
+        {% csrf_token %}
+        <div class="form-row">
+            {{ form.city }}
+            <button type="submit">Показати погоду</button>
+        </div>
+        {% if form.city.errors %}
+            <div class="errors">{{ form.city.errors }}</div>
+        {% endif %}
+    </form>
+</section>
+
+{% if favorite_cities %}
+<section class="favorites">
+    <h2>Улюблені міста</h2>
+    <ul class="favorites-list">
+        {% for city in favorite_cities %}
+        <li>
+            <form method="post" action="{% url 'weather_result' %}" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="city" value="{{ city }}">
+                <button type="submit" class="link-button">{{ city }}</button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

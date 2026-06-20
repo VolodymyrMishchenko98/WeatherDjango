@@ -1,0 +1,72 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Погода{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Пошук погоди</h1>
+    <form method="post" action="{% url 'weather_result' %}" class="search-form">
+        {% csrf_token %}
+        <div class="form-row">
+            {{ form.city }}
+            <button type="submit">Знайти</button>
+        </div>
+        {% if form.city.errors %}
+            <div class="errors">{{ form.city.errors }}</div>
+        {% endif %}
+    </form>
+</section>
+
+{% if weather %}
+<section class="weather-card">
+    <h1>Погода в місті {{ weather.city }}{% if weather.country %}, {{ weather.country }}{% endif %}</h1>
+
+    <div class="weather-main">
+        <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="{{ weather.description }}">
+        <div>
+            <div class="weather-temp">{{ weather.temp }}°C</div>
+            <p>{{ weather.description }}</p>
+        </div>
+    </div>
+
+    <div class="weather-details">
+        <div class="detail-card">
+            <strong>Відчувається як</strong>
+            {{ weather.feels_like }}°C
+        </div>
+        <div class="detail-card">
+            <strong>Мін. температура</strong>
+            {{ weather.temp_min }}°C
+        </div>
+        <div class="detail-card">
+            <strong>Макс. температура</strong>
+            {{ weather.temp_max }}°C
+        </div>
+        <div class="detail-card">
+            <strong>Вологість</strong>
+            {{ weather.humidity }}%
+        </div>
+        <div class="detail-card">
+            <strong>Тиск</strong>
+            {{ weather.pressure }} hPa
+        </div>
+        <div class="detail-card">
+            <strong>Вітер</strong>
+            {{ weather.wind_speed }} м/с
+        </div>
+    </div>
+
+    <div class="actions">
+        <a class="link-button" href="{% url 'forecast' weather.city %}">Прогноз на 5 днів</a>
+        <form method="post" action="{% url 'favorite_toggle' weather.city %}" style="display:inline;">
+            {% csrf_token %}
+            {% if is_favorite %}
+            <button type="submit" class="link-button">Видалити з улюблених</button>
+            {% else %}
+            <button type="submit" class="link-button">Додати в улюблені</button>
+            {% endif %}
+        </form>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
